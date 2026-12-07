@@ -1,5 +1,6 @@
 import { Component, Input } from '@angular/core';
 
+import { formatTempsPreparation } from '../../core/format';
 import { Restaurant } from '../../models/restaurant.model';
 
 @Component({
@@ -9,6 +10,8 @@ import { Restaurant } from '../../models/restaurant.model';
 })
 export class RestaurantCardComponent {
   @Input() restaurant!: Restaurant;
+
+  get prep(): string { return formatTempsPreparation(this.restaurant.tempsPreparation); }
 
   // « Bab Al Madina » -> « BA » (affiché quand le restaurant n'a pas d'image)
   get initiales(): string {

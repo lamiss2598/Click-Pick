@@ -13,10 +13,13 @@
 -- Un restaurateur = un restaurant (comme l'exige l'API).
 -- Créneaux : AUJOURD'HUI, 11:00 à 20:00, capacité 5 par créneau et par restaurant.
 --   La Bella Vita (id 1) : 12:00 presque complet (1 place restante), 13:00 complet.
+-- Commandes de démo pour client@clickpick.tn (suivi, statuts, notation) :
+--   Bella Vita 11:00 = Retirée (peut être notée), Borcelle 14:00 = Reçue, Borcelle 15:00 = Prête.
 -- =====================================================================
 SET DEFINE OFF;
 
 -- 1. Remise à zéro (ordre inverse des clés étrangères)
+DELETE FROM NOTE_COMMANDE;
 DELETE FROM LIGNE_COMMANDE;
 DELETE FROM COMMANDE;
 DELETE FROM CRENEAU;
@@ -347,6 +350,34 @@ UPDATE CRENEAU SET PLACES_PRISES = 4
 UPDATE CRENEAU SET PLACES_PRISES = 5
  WHERE ID_RESTAURANT = 1 AND DATE_CRENEAU = TRUNC(SYSDATE) AND HEURE = '13:00';   -- complet
 
+-- 5b. Commandes de démo du client 12 (client@clickpick.tn) : une retirée, une reçue, une prête
+INSERT INTO COMMANDE (DATE_COMMANDE, STATUT, MODE_RECEPTION, MONTANT_TOTAL, ID_CLIENT, ID_RESTAURANT, ID_CRENEAU, MODE_PAIEMENT)
+SELECT SYSDATE - 2/24, 'RECUPEREE', 'RETRAIT', 0, 12, 1, c.ID_CRENEAU, 'SUR_PLACE'
+FROM CRENEAU c WHERE c.ID_RESTAURANT = 1 AND c.DATE_CRENEAU = TRUNC(SYSDATE) AND c.HEURE = '11:00';
+INSERT INTO COMMANDE (DATE_COMMANDE, STATUT, MODE_RECEPTION, MONTANT_TOTAL, ID_CLIENT, ID_RESTAURANT, ID_CRENEAU, MODE_PAIEMENT)
+SELECT SYSDATE - 1/24, 'RECUE', 'RETRAIT', 0, 12, 2, c.ID_CRENEAU, 'SUR_PLACE'
+FROM CRENEAU c WHERE c.ID_RESTAURANT = 2 AND c.DATE_CRENEAU = TRUNC(SYSDATE) AND c.HEURE = '14:00';
+INSERT INTO COMMANDE (DATE_COMMANDE, STATUT, MODE_RECEPTION, MONTANT_TOTAL, ID_CLIENT, ID_RESTAURANT, ID_CRENEAU, MODE_PAIEMENT)
+SELECT SYSDATE - 1/48, 'PRETE', 'RETRAIT', 0, 12, 2, c.ID_CRENEAU, 'SUR_PLACE'
+FROM CRENEAU c WHERE c.ID_RESTAURANT = 2 AND c.DATE_CRENEAU = TRUNC(SYSDATE) AND c.HEURE = '15:00';
+
+-- Chaque commande contient 2 exemplaires du plus ancien plat de son restaurant
+INSERT INTO LIGNE_COMMANDE (QUANTITE, PRIX_UNITAIRE, ID_COMMANDE, ID_PRODUIT)
+SELECT 2, p.PRIX, cmd.ID_COMMANDE, p.ID_PRODUIT
+FROM COMMANDE cmd, PRODUIT p
+WHERE cmd.ID_CLIENT = 12
+  AND p.ID_RESTAURANT = cmd.ID_RESTAURANT
+  AND p.ID_PRODUIT = (SELECT MIN(p2.ID_PRODUIT) FROM PRODUIT p2 WHERE p2.ID_RESTAURANT = cmd.ID_RESTAURANT);
+
+UPDATE COMMANDE cmd SET MONTANT_TOTAL =
+    (SELECT SUM(l.QUANTITE * l.PRIX_UNITAIRE) FROM LIGNE_COMMANDE l WHERE l.ID_COMMANDE = cmd.ID_COMMANDE)
+ WHERE cmd.ID_CLIENT = 12;
+
+-- Ces commandes occupent une place de leur créneau
+UPDATE CRENEAU SET PLACES_PRISES = PLACES_PRISES + 1
+ WHERE DATE_CRENEAU = TRUNC(SYSDATE)
+   AND ((ID_RESTAURANT = 1 AND HEURE = '11:00') OR (ID_RESTAURANT = 2 AND HEURE IN ('14:00', '15:00')));
+
 -- 6. Identifiants posés à la main : les séquences repartent après le maximum
 --    (sinon la 1re inscription ou le 1er plat ajouté dans l'appli ferait une erreur de doublon)
 DECLARE
@@ -363,14 +394,17 @@ BEGIN
     relancer('SEQ_MENU', 'MENU', 'ID');
     relancer('SEQ_PRODUIT', 'PRODUIT', 'ID_PRODUIT');
     relancer('SEQ_CRENEAU', 'CRENEAU', 'ID_CRENEAU');
+    relancer('SEQ_COMMANDE', 'COMMANDE', 'ID_COMMANDE');
+    relancer('SEQ_LIGNE_COMMANDE', 'LIGNE_COMMANDE', 'ID_LIGNE');
 END;
 /
 
 COMMIT;
 
--- Vérification : attendu 13 utilisateurs, 11 restaurants, 11 menus, 33 produits, 110 créneaux
+-- Vérification : attendu 13 utilisateurs, 11 restaurants, 11 menus, 33 produits, 110 créneaux, 3 commandes
 SELECT 'UTILISATEUR' AS NOM_TABLE, COUNT(*) AS NB FROM UTILISATEUR
 UNION ALL SELECT 'RESTAURANT', COUNT(*) FROM RESTAURANT
 UNION ALL SELECT 'MENU', COUNT(*) FROM MENU
 UNION ALL SELECT 'PRODUIT', COUNT(*) FROM PRODUIT
-UNION ALL SELECT 'CRENEAU', COUNT(*) FROM CRENEAU;
+UNION ALL SELECT 'CRENEAU', COUNT(*) FROM CRENEAU
+UNION ALL SELECT 'COMMANDE', COUNT(*) FROM COMMANDE;

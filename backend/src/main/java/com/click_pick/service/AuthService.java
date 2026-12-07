@@ -2,6 +2,7 @@ package com.click_pick.service;
 
 import com.click_pick.dto.AuthResponse;
 import com.click_pick.dto.LoginRequest;
+import com.click_pick.dto.ProfilRequest;
 import com.click_pick.dto.RegisterRequest;
 import com.click_pick.dto.UtilisateurResponse;
 import com.click_pick.entity.Restaurant;
@@ -30,6 +31,7 @@ public class AuthService {
 
     private static final int BCRYPT_MAX_BYTES = 72;
     private static final String EMAIL_PRIS = "Cet e-mail est déjà utilisé";
+    private static final String EMAIL_PRIS_PAR_AUTRE = "Cet e-mail est déjà utilisé par un autre compte";
 
     private final UtilisateurRepository utilisateurs;
     private final RestaurantRepository restaurants;
@@ -95,6 +97,30 @@ public class AuthService {
     public UtilisateurResponse moi(AuthUser auth) {
         Utilisateur u = utilisateurs.findById(auth.id())
                 .orElseThrow(() -> ApiException.unauthorized("Compte introuvable, veuillez vous reconnecter"));
+        return UtilisateurResponse.from(u, restaurantIdDe(u));
+    }
+
+    /** US13 : modifier son profil. L'e-mail doit rester unique (refusé s'il appartient à un autre compte). */
+    @Transactional
+    public UtilisateurResponse modifierProfil(AuthUser auth, ProfilRequest req) {
+        Utilisateur u = utilisateurs.findById(auth.id())
+                .orElseThrow(() -> ApiException.unauthorized("Compte introuvable, veuillez vous reconnecter"));
+        String email = normaliserEmail(req.email());
+        utilisateurs.findByEmail(email)
+                .filter(autre -> !autre.getId().equals(auth.id()))
+                .ifPresent(autre -> {
+                    throw ApiException.conflict(EMAIL_PRIS_PAR_AUTRE);
+                });
+
+        u.setNom(req.nom().trim());
+        u.setPrenom(videVersNull(req.prenom()));
+        u.setEmail(email);
+        u.setTelephone(videVersNull(req.telephone()));
+        try {
+            u = utilisateurs.saveAndFlush(u);
+        } catch (DataIntegrityViolationException e) {
+            throw ApiException.conflict(EMAIL_PRIS_PAR_AUTRE);
+        }
         return UtilisateurResponse.from(u, restaurantIdDe(u));
     }
 

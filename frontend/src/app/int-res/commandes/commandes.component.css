@@ -81,3 +81,17 @@ select {
 select:focus {
   border-color: #e87524;
 }
+
+.filtres { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 18px; }
+.filtres button { padding: 8px 14px; border: 1px solid #e8d5c4; border-radius: 999px; background: #fff; color: #6b5a50; font-size: 13px; font-weight: 700; }
+.filtres button.actif { background: #c8460f; border-color: #c8460f; color: #fff; }
+.alerte { color: #a32020; background: #fdecea; padding: 10px 14px; border-radius: 10px; }
+.ok { color: #1d6b3a; background: #e9f6ee; padding: 10px 14px; border-radius: 10px; }
+.btn-statut { padding: 8px 12px; border: 0; border-radius: 10px; background: #c8460f; color: #fff; font-weight: 700; font-size: 12px; white-space: nowrap; }
+.btn-statut:disabled { opacity: .6; }
+.termine { color: #6b5a50; font-size: 12px; }
+.statut[data-statut="RECUE"] { background: #fff1e0; color: #a85a00; }
+.statut[data-statut="EN_PREPARATION"] { background: #e8f0ff; color: #1f4fb3; }
+.statut[data-statut="PRETE"] { background: #e9f6ee; color: #1d6b3a; }
+.statut[data-statut="RECUPEREE"] { background: #eee; color: #555; }
+.commandes-card { overflow-x: auto; }

@@ -44,6 +44,10 @@ public class Produit {
     @Column(name = "DISPONIBLE", nullable = false)
     private boolean disponible;
 
+    /** Suppression "douce" (US12) : le plat disparaît des menus mais reste dans l'historique des commandes. */
+    @Column(name = "SUPPRIME", nullable = false)
+    private boolean supprime;
+
     @Column(name = "ID_RESTAURANT", nullable = false)
     private Long restaurantId;
 
@@ -102,6 +106,14 @@ public class Produit {
 
     public void setDisponible(boolean disponible) {
         this.disponible = disponible;
+    }
+
+    public boolean isSupprime() {
+        return supprime;
+    }
+
+    public void setSupprime(boolean supprime) {
+        this.supprime = supprime;
     }
 
     public Long getRestaurantId() {

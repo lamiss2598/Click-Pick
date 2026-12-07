@@ -2,7 +2,9 @@ import { Component } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 
 import { messageErreur } from '../core/erreurs';
+import { composerCategorie } from '../core/categories';
 import { Role } from '../models/utilisateur.model';
+import { RestaurantService } from '../services/restaurant.service';
 import { AuthService } from '../services/auth.service';
 
 @Component({
@@ -23,6 +25,10 @@ export class AuthComponent {
   restaurantNom = '';
   adresseRestaurant = '';
   categorieRestaurant = 'Pizza';
+  /** Précision de la spécialité quand « Autre » est choisi. */
+  specialiteAutre = '';
+  /** Photo du restaurant (facultative), choisie à l'inscription. */
+  photoRestaurant = '';
   signupEmail = '';
   signupPassword = '';
   confirmPassword = '';
@@ -31,7 +37,12 @@ export class AuthComponent {
   info = '';
   chargement = false;
 
-  constructor(private auth: AuthService, private router: Router, private route: ActivatedRoute) {}
+  constructor(
+    private auth: AuthService,
+    private router: Router,
+    private route: ActivatedRoute,
+    private restaurants: RestaurantService
+  ) {}
 
   choisirMode(mode: 'signin' | 'signup'): void {
     this.mode = mode;
@@ -105,12 +116,12 @@ export class AuthComponent {
         role: this.role,
         restaurantNom: this.restaurantNom.trim(),
         adresse: this.adresseRestaurant.trim(),
-        categorie: this.categorieRestaurant.trim(),
+        categorie: composerCategorie(this.categorieRestaurant, this.specialiteAutre),
       })
       .subscribe({
         next: () => {
           if (this.auth.estConnecte) {
-            this.redirigerApresConnexion();
+            this.enregistrerPhotoPuisRediriger();
           } else {
             // Le backend n'a pas renvoyé de jeton : on invite à se connecter.
             this.chargement = false;
@@ -125,6 +136,28 @@ export class AuthComponent {
           this.erreur = messageErreur(e, 'Création du compte impossible.');
         },
       });
+  }
+
+  /** Photo facultative : enregistrée pour le restaurant qui vient d'être créé, sans bloquer l'inscription. */
+  private enregistrerPhotoPuisRediriger(): void {
+    if (this.role !== 'RESTAURATEUR' || !this.photoRestaurant) {
+      this.redirigerApresConnexion();
+      return;
+    }
+    this.restaurants.getMesRestaurants().subscribe({
+      next: ([restaurant]) => {
+        const form = {
+          nom: restaurant.nom, description: restaurant.description, adresse: restaurant.adresse,
+          telephone: restaurant.telephone, categorie: restaurant.categorie, horaires: restaurant.horaires,
+          tempsPreparation: restaurant.tempsPreparation, ouvert: restaurant.ouvert,
+        };
+        this.restaurants.updateMonRestaurant(restaurant, form, this.photoRestaurant).subscribe({
+          next: () => this.redirigerApresConnexion(),
+          error: () => this.redirigerApresConnexion(),
+        });
+      },
+      error: () => this.redirigerApresConnexion(),
+    });
   }
 
   private redirigerApresConnexion(): void {

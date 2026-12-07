@@ -22,10 +22,12 @@
 }
 
 .restaurant-avatar {
-  width: 65px;
-  height: 65px;
+  width: 110px;
+  height: 110px;
+  flex-shrink: 0;
+  overflow: hidden;
   background: #fff0e9;
-  border-radius: 50%;
+  border-radius: 14px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -87,7 +89,9 @@
 
 
 .restaurant-avatar img {
-  border-radius: 50%;
+  width: 100%;
+  height: 100%;
+  border-radius: 0;
   object-fit: cover;
 }
 
@@ -95,3 +99,30 @@
   margin-top: 12px;
   color: #b3261e;
 }
+
+.apercu { display: flex; align-items: center; gap: 16px; margin-bottom: 20px; }
+.apercu h3 { margin: 0 0 6px; }
+.badge { display: inline-block; padding: 3px 10px; border-radius: 999px; background: #e9f6ee; color: #1d6b3a; font-size: 12px; font-weight: 700; }
+.badge.ferme { background: #fdecea; color: #a32020; }
+.prep { color: #6b5a50; font-size: 13px; }
+.form-restaurant { display: grid; gap: 14px; text-align: left; }
+.form-restaurant label { display: grid; gap: 6px; font-weight: 700; font-size: 13px; color: #2b1a12; }
+.form-restaurant input, .form-restaurant textarea, .form-restaurant select { padding: 10px 12px; border: 1px solid #e8d5c4; border-radius: 10px; font: inherit; font-weight: 400; background: #fff; }
+.ligne { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+@media (max-width: 640px) { .ligne { grid-template-columns: 1fr; } }
+.form-restaurant .bascule { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border: 1px solid #e8d5c4; border-radius: 10px; background: #fffaf5; }
+.form-restaurant .bascule input { width: 18px; height: 18px; padding: 0; }
+.msg-erreur { margin: 0; padding: 10px 14px; border-radius: 10px; background: #fdecea; color: #a32020; }
+.msg-ok { margin: 0; padding: 10px 14px; border-radius: 10px; background: #e9f6ee; color: #1d6b3a; }
+.btn-enregistrer { justify-self: start; padding: 12px 20px; border: 0; border-radius: 10px; background: #c8460f; color: #fff; font-weight: 800; }
+.btn-enregistrer:disabled { opacity: .6; }
+
+.carte-entete { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+.carte-entete h3 { margin: 0; }
+.btn-modifier { padding: 9px 16px; border: 1px solid #c8460f; border-radius: 10px; background: #fff; color: #c8460f; font-weight: 700; font-size: 13px; cursor: pointer; }
+.btn-modifier:hover { background: #fff4ea; }
+.profil-card.compte { margin-top: 24px; }
+.boutons { display: flex; flex-wrap: wrap; gap: 10px; }
+.btn-annuler { padding: 12px 20px; border: 1px solid #e8d5c4; border-radius: 10px; background: #fff; color: #6b5a50; font-weight: 700; cursor: pointer; }
+.apercu h4 { margin: 0 0 6px; font-size: 17px; }
+.restaurant-avatar img { display: block; }

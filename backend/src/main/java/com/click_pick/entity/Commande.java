@@ -49,6 +49,13 @@ public class Commande {
     @Column(name = "MODE_RECEPTION", nullable = false, length = 20)
     private String modeReception = "RETRAIT";
 
+    /** "SUR_PLACE" ou "CARTE" (paiement par carte simulé, US16). */
+    @Column(name = "MODE_PAIEMENT", nullable = false, length = 20)
+    private String modePaiement = "SUR_PLACE";
+
+    @Column(name = "REFERENCE_PAIEMENT", length = 100)
+    private String referencePaiement;
+
     @Column(name = "MONTANT_TOTAL", nullable = false)
     private BigDecimal montantTotal;
 
@@ -97,6 +104,22 @@ public class Commande {
 
     public void setModeReception(String modeReception) {
         this.modeReception = modeReception;
+    }
+
+    public String getModePaiement() {
+        return modePaiement;
+    }
+
+    public void setModePaiement(String modePaiement) {
+        this.modePaiement = modePaiement;
+    }
+
+    public String getReferencePaiement() {
+        return referencePaiement;
+    }
+
+    public void setReferencePaiement(String referencePaiement) {
+        this.referencePaiement = referencePaiement;
     }
 
     public BigDecimal getMontantTotal() {

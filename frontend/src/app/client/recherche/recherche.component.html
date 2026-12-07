@@ -1,0 +1,46 @@
+<app-navbar [showSearch]="false"></app-navbar>
+
+<main class="page-recherche">
+  <h1>Rechercher</h1>
+  <label class="champ">
+    <span aria-hidden="true">⌕</span>
+    <input type="search" [ngModel]="terme" (ngModelChange)="surSaisie($event)" name="q"
+           placeholder="Nom d'un restaurant ou d'un plat…" aria-label="Rechercher un restaurant ou un plat" autofocus>
+  </label>
+
+  <p class="info" *ngIf="!terme.trim()">Saisissez le nom d'un restaurant ou d'un plat pour lancer la recherche.</p>
+  <p class="info" *ngIf="chargement">Recherche en cours…</p>
+  <p class="alerte" *ngIf="erreur" role="alert">{{ erreur }}</p>
+
+  <div class="vide" *ngIf="aucunResultat">
+    <span>🔎</span>
+    <h2>Aucun résultat</h2>
+    <p>Aucun restaurant ni plat ne correspond à « {{ terme.trim() }} ». Essayez un autre nom.</p>
+  </div>
+
+  <section *ngIf="resultats.restaurants.length > 0">
+    <h2>Restaurants ({{ resultats.restaurants.length }})</h2>
+    <a class="resultat" *ngFor="let r of resultats.restaurants" [routerLink]="['/menu', r.id]">
+      <img *ngIf="r.imageUrl" [src]="r.imageUrl" [alt]="r.nom" width="56" height="56">
+      <span class="initiale" *ngIf="!r.imageUrl">🍽️</span>
+      <span class="texte">
+        <strong>{{ r.nom }}</strong>
+        <small>{{ r.categorie }} · {{ r.adresse }}</small>
+      </span>
+      <span class="badge" [class.ferme]="!r.ouvert">{{ r.ouvert ? 'Ouvert' : 'Fermé' }}</span>
+    </a>
+  </section>
+
+  <section *ngIf="resultats.plats.length > 0">
+    <h2>Plats ({{ resultats.plats.length }})</h2>
+    <a class="resultat" *ngFor="let p of resultats.plats" [routerLink]="['/menu', p.restaurant.id]" [fragment]="'plat-' + p.produit.id">
+      <img *ngIf="p.produit.image" [src]="p.produit.image" [alt]="p.produit.nom" width="56" height="56">
+      <span class="initiale" *ngIf="!p.produit.image">🍴</span>
+      <span class="texte">
+        <strong>{{ p.produit.nom }}</strong>
+        <small>{{ p.restaurant.nom }} · {{ p.produit.categorie }}</small>
+      </span>
+      <span class="prix">{{ p.produit.prix | number:'1.0-3' }} DT</span>
+    </a>
+  </section>
+</main>

@@ -48,7 +48,7 @@ public class RestaurantService {
     public MenuResponse menu(Long id) {
         Restaurant r = trouver(id);
         Map<String, List<ProduitResponse>> parCategorie = new LinkedHashMap<>();
-        for (Produit p : produits.findByRestaurantIdAndDisponibleTrueOrderByCategorieAscNomAsc(id)) {
+        for (Produit p : produits.findByRestaurantIdAndDisponibleTrueAndSupprimeFalseOrderByCategorieAscNomAsc(id)) {
             parCategorie.computeIfAbsent(p.getCategorie(), k -> new ArrayList<>()).add(ProduitResponse.from(p));
         }
         List<MenuResponse.Categorie> categories = parCategorie.entrySet().stream()

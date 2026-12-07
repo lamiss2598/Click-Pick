@@ -112,7 +112,7 @@
           <input type="text" name="restaurantNom" [(ngModel)]="restaurantNom" placeholder="Nom du restaurant">
           <label>Adresse du restaurant</label>
           <input type="text" name="adresseRestaurant" [(ngModel)]="adresseRestaurant" placeholder="Adresse">
-          <label>Catégorie</label>
+          <label>Spécialité</label>
           <select name="categorieRestaurant" [(ngModel)]="categorieRestaurant">
             <option value="Pizza">Pizza</option><option value="Burger">Burger</option>
             <option value="Sushi">Sushi</option><option value="Plats">Plats</option>
@@ -120,6 +120,12 @@
             <option value="Desserts">Desserts</option><option value="Grillades">Grillades</option>
             <option value="Café">Café</option><option value="Autre">Autre</option>
           </select>
+          <ng-container *ngIf="categorieRestaurant === 'Autre'">
+            <label>Précisez la spécialité (facultatif)</label>
+            <input type="text" name="specialiteAutre" [(ngModel)]="specialiteAutre" maxlength="60" placeholder="Ex. Cuisine libanaise">
+          </ng-container>
+
+          <app-photo-input libelle="Photo du restaurant" (photoChange)="photoRestaurant = $event"></app-photo-input>
         </div>
 
         <label>Adresse email</label>

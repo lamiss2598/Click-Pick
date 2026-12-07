@@ -1,22 +1,119 @@
 <div class="profil-container">
+  <app-mode-local></app-mode-local>
+
   <div class="section-header">
     <h2>Mon restaurant</h2>
     <p>Informations du restaurant associées à votre compte.</p>
   </div>
+
+  <!-- ===== PROFIL DU RESTAURANT ===== -->
   <div class="profil-card" *ngIf="restaurant; else aucunRestaurant">
-    <div class="restaurant-avatar">
-      <img *ngIf="restaurant.imageUrl" [src]="restaurant.imageUrl" [alt]="restaurant.nom" width="80" height="80">
-      <span *ngIf="!restaurant.imageUrl">🍽️</span>
+    <div class="carte-entete">
+      <h3>Profil du restaurant</h3>
+      <button type="button" class="btn-modifier" *ngIf="!edition" (click)="modifier()">✎ Modifier le profil</button>
     </div>
-    <h3>{{ restaurant.nom }}</h3>
-    <p>{{ restaurant.description }}</p>
-    <p><strong>Adresse :</strong> {{ restaurant.adresse }}</p>
-    <p *ngIf="restaurant.telephone"><strong>Téléphone :</strong> {{ restaurant.telephone }}</p>
-    <p><strong>Catégorie :</strong> {{ restaurant.categorie }}</p>
-    <p><strong>État :</strong> {{ restaurant.statut || (restaurant.ouvert ? 'Ouvert' : 'Fermé') }}</p>
-    <p *ngIf="restaurant.horaires"><strong>Horaires :</strong> {{ restaurant.horaires }}</p>
-    <p *ngIf="restaurant.tempsPreparation"><strong>Temps de préparation :</strong> {{ restaurant.tempsPreparation }}</p>
-    <small>La modification du profil n’est pas encore proposée par l’API actuelle.</small>
+
+    <p class="msg-ok" *ngIf="message" role="status">{{ message }}</p>
+
+    <!-- Consultation -->
+    <ng-container *ngIf="!edition">
+      <div class="apercu">
+        <div class="restaurant-avatar">
+          <img *ngIf="restaurant.imageUrl" [src]="restaurant.imageUrl" [alt]="restaurant.nom">
+          <span *ngIf="!restaurant.imageUrl">🍽️</span>
+        </div>
+        <div>
+          <h4>{{ restaurant.nom }}</h4>
+          <span class="badge" [class.ferme]="!restaurant.ouvert">{{ restaurant.ouvert ? 'Ouvert' : 'Fermé' }}</span>
+        </div>
+      </div>
+      <p>{{ restaurant.description }}</p>
+      <p><strong>Adresse :</strong> {{ restaurant.adresse }}</p>
+      <p *ngIf="restaurant.telephone"><strong>Téléphone :</strong> {{ restaurant.telephone }}</p>
+      <p><strong>Spécialité :</strong> {{ restaurant.categorie }}</p>
+      <p><strong>État :</strong> {{ restaurant.statut || (restaurant.ouvert ? 'Ouvert' : 'Fermé') }}</p>
+      <p *ngIf="restaurant.horaires"><strong>Horaires :</strong> {{ restaurant.horaires }}</p>
+      <p *ngIf="prep(restaurant)"><strong>Temps de préparation :</strong> {{ prep(restaurant) }}</p>
+    </ng-container>
+
+    <!-- Modification -->
+    <form *ngIf="edition" (ngSubmit)="enregistrer()" class="form-restaurant">
+      <app-photo-input libelle="Photo du restaurant" [photo]="restaurant.imageUrl" (photoChange)="nouvellePhoto = $event"></app-photo-input>
+
+      <label>Nom du restaurant
+        <input type="text" name="nom" [(ngModel)]="form.nom" maxlength="100" required>
+      </label>
+      <label>Description
+        <textarea name="description" rows="3" [(ngModel)]="form.description" maxlength="500"></textarea>
+      </label>
+      <label>Adresse
+        <input type="text" name="adresse" [(ngModel)]="form.adresse" maxlength="200" required>
+      </label>
+      <div class="ligne">
+        <label>Spécialité
+          <select name="choixCategorie" [(ngModel)]="choixCategorie" required>
+            <option *ngFor="let c of categories" [value]="c">{{ c }}</option>
+          </select>
+        </label>
+        <label>Téléphone
+          <input type="tel" name="telephone" [(ngModel)]="form.telephone" maxlength="20">
+        </label>
+      </div>
+      <label *ngIf="choixCategorie === 'Autre'">Précisez la spécialité (facultatif)
+        <input type="text" name="specialiteAutre" [(ngModel)]="specialiteAutre" maxlength="60" placeholder="Ex. Cuisine libanaise">
+      </label>
+      <div class="ligne">
+        <label>Horaires d'ouverture
+          <input type="text" name="horaires" [(ngModel)]="form.horaires" maxlength="120" placeholder="Ex. 08:00 - 22:00">
+        </label>
+        <label>Temps de préparation (minutes)
+          <input type="number" name="tempsPreparation" [(ngModel)]="form.tempsPreparation" min="1" step="1" placeholder="Ex. 15">
+        </label>
+      </div>
+      <label class="bascule">
+        <input type="checkbox" name="ouvert" [(ngModel)]="form.ouvert">
+        <span>{{ form.ouvert ? 'Restaurant ouvert : les clients peuvent commander' : 'Restaurant fermé : commandes impossibles' }}</span>
+      </label>
+
+      <p class="msg-erreur" *ngIf="erreur" role="alert">{{ erreur }}</p>
+
+      <div class="boutons">
+        <button type="submit" class="btn-enregistrer" [disabled]="envoi">{{ envoi ? 'Enregistrement…' : 'Enregistrer les modifications' }}</button>
+        <button type="button" class="btn-annuler" (click)="annuler()" [disabled]="envoi">Annuler</button>
+      </div>
+    </form>
   </div>
   <ng-template #aucunRestaurant><p>Aucun restaurant associé à ce compte.</p></ng-template>
+
+  <!-- ===== COMPTE DU RESTAURATEUR ===== -->
+  <div class="profil-card compte" *ngIf="utilisateur">
+    <div class="carte-entete">
+      <h3>Mes informations personnelles</h3>
+      <button type="button" class="btn-modifier" *ngIf="!editionCompte" (click)="modifierCompte()">✎ Modifier mon profil</button>
+    </div>
+
+    <p class="msg-ok" *ngIf="messageCompte" role="status">{{ messageCompte }}</p>
+
+    <ng-container *ngIf="!editionCompte">
+      <p><strong>Nom :</strong> {{ utilisateur.prenom }} {{ utilisateur.nom }}</p>
+      <p><strong>E-mail :</strong> {{ utilisateur.email }}</p>
+      <p><strong>Téléphone :</strong> {{ utilisateur.telephone || 'Non renseigné' }}</p>
+    </ng-container>
+
+    <form *ngIf="editionCompte" (ngSubmit)="enregistrerCompte()" class="form-restaurant">
+      <div class="ligne">
+        <label>Prénom<input type="text" name="prenom" [(ngModel)]="compte.prenom" maxlength="50" required></label>
+        <label>Nom<input type="text" name="nom" [(ngModel)]="compte.nom" maxlength="50" required></label>
+      </div>
+      <label>Adresse e-mail<input type="email" name="email" [(ngModel)]="compte.email" maxlength="100" required></label>
+      <label>Téléphone<input type="tel" name="telephone" [(ngModel)]="compte.telephone" maxlength="20" placeholder="Facultatif"></label>
+
+      <p class="msg-erreur" *ngIf="erreurCompte" role="alert">{{ erreurCompte }}</p>
+
+      <div class="boutons">
+        <button type="submit" class="btn-enregistrer" [disabled]="envoiCompte">{{ envoiCompte ? 'Enregistrement…' : 'Enregistrer' }}</button>
+        <button type="button" class="btn-annuler" (click)="annulerCompte()" [disabled]="envoiCompte">Annuler</button>
+      </div>
+    </form>
+  </div>
 </div>

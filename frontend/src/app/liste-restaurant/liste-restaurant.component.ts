@@ -1,6 +1,8 @@
 import { Component, OnInit } from '@angular/core';
 
+import { correspondFiltre } from '../core/categories';
 import { messageErreur } from '../core/erreurs';
+import { formatTempsPreparation } from '../core/format';
 import { Restaurant } from '../models/restaurant.model';
 import { RestaurantService } from '../services/restaurant.service';
 
@@ -28,6 +30,7 @@ export class ListeRestaurantComponent implements OnInit {
     { valeur: 'Desserts', libelle: 'Desserts' },
     { valeur: 'Grillades', libelle: 'Grillades' },
     { valeur: 'Café', libelle: 'Café' },
+    { valeur: 'Autre', libelle: 'Autre' },
   ];
 
   constructor(private service: RestaurantService) {}
@@ -49,8 +52,10 @@ export class ListeRestaurantComponent implements OnInit {
     if (this.categorieSelectionnee === 'Tous') {
       return this.restaurants;
     }
-    return this.restaurants.filter((r) => r.categorie === this.categorieSelectionnee);
+    return this.restaurants.filter((r) => correspondFiltre(r.categorie, this.categorieSelectionnee));
   }
+
+  prep(r: Restaurant): string { return formatTempsPreparation(r.tempsPreparation); }
 
   filtrer(categorie: string): void {
     this.categorieSelectionnee = categorie;

@@ -2,6 +2,7 @@ package com.click_pick.service;
 
 import com.click_pick.dto.CommandeRequest;
 import com.click_pick.dto.CommandeResponse;
+import com.click_pick.dto.StatutRequest;
 import com.click_pick.entity.Commande;
 import com.click_pick.entity.Creneau;
 import com.click_pick.entity.LigneCommande;
@@ -26,6 +27,7 @@ import java.time.temporal.ChronoUnit;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -83,13 +85,21 @@ public class CommandeService {
         }
 
         // Les plats viennent de la base (prix, disponibilité) : on ne fait jamais confiance au client
-        Map<Long, Produit> trouves = produits.findByIdInAndRestaurantId(quantites.keySet(), restaurant.getId())
+        Map<Long, Produit> trouves = produits.findByIdInAndRestaurantIdAndSupprimeFalse(quantites.keySet(), restaurant.getId())
                 .stream().collect(Collectors.toMap(Produit::getId, Function.identity()));
         if (trouves.size() != quantites.size()) {
             throw ApiException.badRequest("Un ou plusieurs plats n'existent pas dans ce restaurant");
         }
 
+        String mode = req.modePaiement() == null ? "SUR_PLACE" : req.modePaiement();
+        String reference = AuthService.videVersNull(req.referencePaiement());
+        if ("CARTE".equals(mode) && reference == null) {
+            throw ApiException.badRequest("La référence du paiement par carte est manquante");
+        }
+
         Commande commande = new Commande();
+        commande.setModePaiement(mode);
+        commande.setReferencePaiement("CARTE".equals(mode) ? reference : null);
         commande.setDateCommande(LocalDateTime.now(clock).truncatedTo(ChronoUnit.SECONDS));
         commande.setStatut(StatutCommande.RECUE);
         commande.setModeReception("RETRAIT");
@@ -129,5 +139,52 @@ public class CommandeService {
         return commandes.findByRestaurantOrderByRetrait(restaurant.getId()).stream()
                 .map(c -> CommandeResponse.from(c, restaurant.getNom(), true))
                 .toList();
+    }
+
+    /** US11 : historique du client connecté, les plus récentes d'abord. */
+    @Transactional(readOnly = true)
+    public List<CommandeResponse> mesCommandes(AuthUser client) {
+        List<Commande> liste = commandes.findByClientRecentesDabord(client.id());
+        Set<Long> ids = liste.stream().map(Commande::getRestaurantId).collect(Collectors.toSet());
+        Map<Long, String> noms = restaurants.findAllById(ids).stream()
+                .collect(Collectors.toMap(Restaurant::getId, Restaurant::getNom));
+        return liste.stream()
+                .map(c -> CommandeResponse.from(c, noms.getOrDefault(c.getRestaurantId(), ""), false))
+                .toList();
+    }
+
+    /**
+     * US10 : le restaurateur fait avancer une commande de SON restaurant, une étape à la fois :
+     * RECUE, EN_PREPARATION, PRETE, RECUPEREE. Pas de retour en arrière ni de saut d'étape.
+     */
+    @Transactional
+    public CommandeResponse changerStatut(AuthUser restaurateur, Long id, StatutRequest req) {
+        Restaurant restaurant = restaurants.findByRestaurateurId(restaurateur.id())
+                .orElseThrow(() -> ApiException.notFound("Aucun restaurant n'est associé à ce compte"));
+        Commande c = commandes.findDetailleParId(id).stream().findFirst()
+                .filter(x -> x.getRestaurantId().equals(restaurant.getId()))
+                .orElseThrow(() -> ApiException.notFound("Commande introuvable"));
+
+        StatutCommande demande;
+        try {
+            demande = StatutCommande.valueOf(req.statut().trim().toUpperCase(java.util.Locale.ROOT));
+        } catch (IllegalArgumentException e) {
+            throw ApiException.badRequest("Statut inconnu : " + req.statut());
+        }
+        StatutCommande suivant = switch (c.getStatut()) {
+            case RECUE -> StatutCommande.EN_PREPARATION;
+            case EN_PREPARATION -> StatutCommande.PRETE;
+            case PRETE -> StatutCommande.RECUPEREE;
+            case RECUPEREE, ANNULEE -> null;
+        };
+        if (suivant == null) {
+            throw ApiException.conflict("Cette commande est terminée : son statut ne peut plus changer");
+        }
+        if (demande != suivant) {
+            throw ApiException.conflict("Changement impossible : après « " + c.getStatut()
+                    + " » la seule étape suivante est « " + suivant + " »");
+        }
+        c.setStatut(demande);
+        return CommandeResponse.from(commandes.save(c), restaurant.getNom(), true);
     }
 }

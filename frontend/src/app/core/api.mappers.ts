@@ -91,6 +91,7 @@ export function versCommande(b: Brut): Commande {
     clientId: 0,
     clientNom: premier(b, 'clientNom') ?? 'Client',
     restaurantId: Number(premier(b, 'restaurantId', 'idRestaurant', 'id_restaurant') ?? 0),
+    restaurantNom: premier(b, 'restaurantNom') ?? '',
     lignes: ((premier(b, 'lignes') ?? []) as Brut[]).map(versLigne),
   };
 }

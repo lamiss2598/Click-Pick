@@ -1,11 +1,40 @@
-
+<app-navbar></app-navbar>
 
 <div class="container">
 
   <h1>{{ restaurant?.nom || 'Menu du restaurant' }}</h1>
   <p class="subtitle">{{ restaurant?.description || 'Découvrez nos délicieux plats !' }}</p>
+
+  <div class="resto-infos" *ngIf="restaurant">
+    <span class="etat" [class.ferme]="ferme">{{ ferme ? 'Fermé' : 'Ouvert' }}</span>
+    <span *ngIf="restaurant.horaires">🕘 {{ restaurant.horaires }}</span>
+    <span *ngIf="prep">⏱ Préparation : {{ prep }}</span>
+    <span>📍 {{ restaurant.adresse }}</span>
+    <span>★ {{ restaurant.rate | number:'1.1-1' }} / 5</span>
+  </div>
+
+  <p class="bandeau-ferme" *ngIf="ferme" role="alert">
+    Ce restaurant est actuellement fermé : il n'est pas possible de commander pour le moment.
+  </p>
+
+  <div class="notation" *ngIf="restaurant && !ferme || peutNoter">
+    <ng-container *ngIf="peutNoter; else connexionNote">
+      <strong>Notez ce restaurant</strong>
+      <span class="etoiles" role="radiogroup" aria-label="Note de 1 à 5">
+        <button type="button" *ngFor="let n of [1,2,3,4,5]" role="radio" [attr.aria-checked]="noteChoisie === n"
+                [class.active]="n <= (noteSurvol || noteChoisie)" [disabled]="noteEnvoi"
+                (mouseenter)="noteSurvol = n" (mouseleave)="noteSurvol = 0" (click)="noter(n)"
+                [attr.aria-label]="n + ' sur 5'">★</button>
+      </span>
+      <span class="note-ok" *ngIf="noteMessage" role="status">{{ noteMessage }}</span>
+      <span class="note-ko" *ngIf="noteErreur" role="alert">{{ noteErreur }}</span>
+    </ng-container>
+    <ng-template #connexionNote>
+      <span *ngIf="!auth.estConnecte"><a routerLink="/auth" [queryParams]="{ returnUrl: '/menu/' + restaurantId }">Connectez-vous</a> pour noter ce restaurant.</span>
+    </ng-template>
+  </div>
   
-<div class="reservation-section">
+<div class="reservation-section" *ngIf="!ferme">
 
   <div class="reservation-header">
     <div>
@@ -41,7 +70,7 @@
 
   <p class="payment-info">
     <span>✓</span>
-    Le paiement est simulé pour cette version.
+    Paiement au retrait ou en ligne par carte (facultatif) à l'étape suivante.
   </p>
 
   <p class="selected-info" *ngIf="heureSelectionnee">
@@ -56,7 +85,7 @@
 
   <div class="menu-list">
 
-    <div class="menu-card" *ngFor="let produit of produits">
+    <div class="menu-card" *ngFor="let produit of produits" [id]="'plat-' + produit.id" [class.mis-en-avant]="platMisEnAvant === 'plat-' + produit.id">
 
       <img *ngIf="produit.image" [src]="produit.image" [alt]="produit.nom">
 
@@ -66,8 +95,8 @@
 
         <div class="menu-bottom">
           <span class="price">{{ produit.prix | number:'1.0-2' }} DT</span>
-          <button type="button" [disabled]="!produit.disponible" (click)="ajouterAuPanier(produit)">
-            {{ produit.disponible ? 'Ajouter au panier' : 'Indisponible' }}
+          <button type="button" [disabled]="!produit.disponible || ferme" (click)="ajouterAuPanier(produit)">
+            {{ ferme ? 'Fermé' : (produit.disponible ? 'Ajouter au panier' : 'Indisponible') }}
           </button>
         </div>
       </div>
@@ -114,7 +143,7 @@
 
 </div>
 
-<div class="validate-section" *ngIf="panierDuRestaurant && panier.lignes().length > 0">
+<div class="validate-section" *ngIf="panierDuRestaurant && panier.lignes().length > 0 && !ferme">
 
   <p *ngIf="!heureSelectionnee" class="warning">
     ⚠️ Veuillez choisir une heure de retrait pour continuer.

@@ -1,0 +1,23 @@
+<app-navbar></app-navbar>
+
+<main class="page-profil">
+  <app-mode-local></app-mode-local>
+
+  <h1>Mon profil</h1>
+  <p class="intro">Consultez et modifiez vos informations personnelles.</p>
+
+  <form class="carte" (ngSubmit)="enregistrer()">
+    <p *ngIf="chargement" class="info">Chargement…</p>
+    <div class="ligne">
+      <label>Prénom<input type="text" name="prenom" [(ngModel)]="form.prenom" maxlength="60" required></label>
+      <label>Nom<input type="text" name="nom" [(ngModel)]="form.nom" maxlength="60" required></label>
+    </div>
+    <label>Adresse e-mail<input type="email" name="email" [(ngModel)]="form.email" maxlength="120" required></label>
+    <label>Téléphone<input type="tel" name="telephone" [(ngModel)]="form.telephone" maxlength="20" placeholder="Facultatif"></label>
+
+    <p class="msg-erreur" *ngIf="erreur" role="alert">{{ erreur }}</p>
+    <p class="msg-ok" *ngIf="message" role="status">{{ message }}</p>
+
+    <button type="submit" class="btn" [disabled]="envoi">{{ envoi ? 'Enregistrement…' : 'Enregistrer' }}</button>
+  </form>
+</main>

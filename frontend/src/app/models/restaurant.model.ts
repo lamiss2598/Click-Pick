@@ -13,3 +13,15 @@ export interface Restaurant {
   statut: string;
   tempsPreparation: string;
 }
+
+/** Données modifiables par le restaurateur (US14). */
+export interface RestaurantForm {
+  nom: string;
+  description: string;
+  adresse: string;
+  telephone: string;
+  categorie: string;
+  horaires: string;
+  tempsPreparation: string;
+  ouvert: boolean;
+}

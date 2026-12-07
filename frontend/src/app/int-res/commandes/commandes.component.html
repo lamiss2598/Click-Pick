@@ -1,25 +1,46 @@
 <div class="commandes-container">
+  <app-mode-local></app-mode-local>
+
   <div class="page-header">
     <h2>Commandes reçues</h2>
-    <p>Consultez les commandes passées dans votre restaurant.</p>
+    <p>Consultez les commandes passées dans votre restaurant et faites-les avancer : Reçue → En préparation → Prête → Retirée.</p>
   </div>
+
+  <div class="filtres" role="group" aria-label="Filtrer par statut">
+    <button type="button" [class.actif]="filtre === 'TOUTES'" (click)="filtre = 'TOUTES'">Toutes ({{ commandes.length }})</button>
+    <button type="button" *ngFor="let s of filtres" [class.actif]="filtre === s" (click)="filtre = s">
+      {{ libelle(s) }} ({{ compter(s) }})
+    </button>
+  </div>
+
   <p *ngIf="chargement">Chargement des commandes…</p>
-  <p *ngIf="erreur" role="alert">{{ erreur }}</p>
+  <p class="alerte" *ngIf="erreur" role="alert">{{ erreur }}</p>
+  <p class="ok" *ngIf="message" role="status">{{ message }}</p>
   <p *ngIf="!chargement && !erreur && commandes.length === 0">Aucune commande pour le moment.</p>
-  <div class="commandes-card" *ngIf="commandes.length > 0">
+  <p *ngIf="!chargement && commandes.length > 0 && commandesAffichees.length === 0">Aucune commande avec ce statut.</p>
+
+  <div class="commandes-card" *ngIf="commandesAffichees.length > 0">
     <table>
-      <thead><tr><th>N°</th><th>Client</th><th>Produits</th><th>Total</th><th>Retrait</th><th>Statut</th></tr></thead>
+      <thead>
+        <tr><th>N°</th><th>Client</th><th>Produits</th><th>Total</th><th>Retrait</th><th>Statut</th><th>Action</th></tr>
+      </thead>
       <tbody>
-        <tr *ngFor="let c of commandes">
+        <tr *ngFor="let c of commandesAffichees">
           <td>#{{ c.id }}</td>
           <td>{{ c.clientNom }}</td>
           <td>{{ resumeProduits(c) }}</td>
           <td>{{ c.montantTotal | number:'1.0-2' }} DT</td>
           <td>{{ c.dateRetrait | date:'dd/MM/yyyy' }} à {{ c.heureRetrait }}</td>
-          <td><span class="statut">{{ libelleStatut(c.statut) }}</span></td>
+          <td><span class="statut" [attr.data-statut]="c.statut">{{ libelle(c.statut) }}</span></td>
+          <td>
+            <button type="button" class="btn-statut" *ngIf="suivant(c) as prochain"
+                    [disabled]="enCours.has(c.id)" (click)="avancer(c)">
+              {{ enCours.has(c.id) ? '…' : '→ ' + libelle(prochain) }}
+            </button>
+            <span class="termine" *ngIf="!suivant(c)">Terminée</span>
+          </td>
         </tr>
       </tbody>
     </table>
   </div>
-  <small>La modification du statut des commandes n’est pas encore exposée par l’API actuelle.</small>
 </div>

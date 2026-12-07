@@ -26,6 +26,10 @@ public record ProduitRequest(
         @Size(max = 100, message = "La catégorie ne doit pas dépasser 100 caractères")
         String categorie,
 
-        @Size(max = 255, message = "Le lien de l'image est trop long")
-        String image) {
+        /** Lien https://..., chemin assets/... ou photo envoyée par l'appli (data:image/...;base64,...). */
+        @Size(max = 4_000_000, message = "Image trop lourde")
+        String image,
+
+        /** Facultatif : sert à rendre un plat indisponible / de nouveau disponible (US12). */
+        Boolean disponible) {
 }

@@ -13,7 +13,7 @@ import java.util.List;
 public record CommandeResponse(Long numero, String statut, String modeReception, BigDecimal montantTotal,
                                String dateCommande, Long restaurantId, String restaurantNom,
                                String dateRetrait, String heureRetrait, List<Ligne> lignes,
-                               String clientNom, String clientTelephone) {
+                               String clientNom, String clientTelephone, String modePaiement) {
 
     public record Ligne(Long produitId, String nom, int quantite, BigDecimal prixUnitaire, BigDecimal sousTotal) {
     }
@@ -30,7 +30,7 @@ public record CommandeResponse(Long numero, String statut, String modeReception,
         return new CommandeResponse(c.getId(), c.getStatut().name(), c.getModeReception(), c.getMontantTotal(),
                 c.getDateCommande().toString(), c.getRestaurantId(), restaurantNom,
                 c.getCreneau().getDateCreneau().toString(), c.getCreneau().getHeure(), lignes,
-                clientNom, clientTelephone);
+                clientNom, clientTelephone, c.getModePaiement());
     }
 
     private static Ligne ligne(LigneCommande l) {

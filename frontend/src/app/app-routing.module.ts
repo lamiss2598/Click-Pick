@@ -2,6 +2,9 @@ import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
 
 import { AuthComponent } from './auth/auth.component';
+import { MesCommandesComponent } from './client/mes-commandes/mes-commandes.component';
+import { ProfilClientComponent } from './client/profil-client/profil-client.component';
+import { RechercheComponent } from './client/recherche/recherche.component';
 import { roleGuard } from './guards/role.guard';
 import { CommandesComponent } from './int-res/commandes/commandes.component';
 import { IntResComponent } from './int-res/int-res.component';
@@ -17,6 +20,9 @@ const routes: Routes = [
   { path: 'home', redirectTo: '', pathMatch: 'full' },
   { path: 'auth', component: AuthComponent },
   { path: 'panier', component: PanierComponent },
+  { path: 'recherche', component: RechercheComponent },
+  { path: 'mes-commandes', component: MesCommandesComponent, canActivate: [roleGuard('CLIENT')] },
+  { path: 'mon-profil', component: ProfilClientComponent, canActivate: [roleGuard('CLIENT')] },
 
   { path: 'liste-restaurant', component: ListeRestaurantComponent },
   { path: 'menu/:id', component: MenuComponent },

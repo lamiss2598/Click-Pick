@@ -52,9 +52,12 @@ h1 {
 /* IMAGE */
 .menu-card img {
   width: 100%;
-  height: 160px;
-  object-fit: cover;
+  aspect-ratio: 4 / 3;      /* même cadre pour tous les plats, quelle que soit la photo */
+  height: auto;
+  object-fit: cover;        /* remplit le cadre sans déformer */
+  object-position: center;
   display: block;
+  background: #fff4ea;
 }
 
 /* INFORMATIONS */
@@ -124,7 +127,7 @@ h1 {
   }
 
   .menu-card img {
-    height: 190px;
+    aspect-ratio: 16 / 10;
   }
 }
 
@@ -299,8 +302,9 @@ h1 {
 }
 
 .cart-item img {
-  width: 85px;
-  height: 75px;
+  width: 72px;
+  height: 72px;
+  flex-shrink: 0;
   object-fit: cover;
   border-radius: 10px;
 }
@@ -363,8 +367,8 @@ h1 {
   }
 
   .cart-item img {
-    width: 65px;
-    height: 65px;
+    width: 60px;
+    height: 60px;
   }
 }
 /* SECTION VALIDATION */
@@ -406,3 +410,13 @@ h1 {
   transform: none;
   box-shadow: none;
 }
+.resto-infos { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 18px; margin: -18px 0 18px; color: #6b5a50; font-size: 14px; }
+.etat { padding: 2px 10px; border-radius: 999px; background: #e9f6ee; color: #1d6b3a; font-weight: 700; }
+.etat.ferme { background: #fdecea; color: #a32020; }
+.bandeau-ferme { margin: 0 0 20px; padding: 14px 18px; border-radius: 12px; background: #fdecea; color: #a32020; font-weight: 700; text-align: center; }
+.notation { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px; margin: 0 0 24px; }
+.etoiles button { padding: 0 2px; border: 0; background: transparent; color: #d9cfc7; font-size: 28px; line-height: 1; }
+.etoiles button.active { color: #f2a900; }
+.note-ok { color: #1d6b3a; font-weight: 700; }
+.note-ko { color: #a32020; font-weight: 700; }
+.menu-card.mis-en-avant { outline: 3px solid #c8460f; outline-offset: 3px; }

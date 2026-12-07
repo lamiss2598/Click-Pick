@@ -3,6 +3,7 @@ package com.click_pick.controller;
 import com.click_pick.dto.ApiResponse;
 import com.click_pick.dto.AuthResponse;
 import com.click_pick.dto.LoginRequest;
+import com.click_pick.dto.ProfilRequest;
 import com.click_pick.dto.RegisterRequest;
 import com.click_pick.dto.UtilisateurResponse;
 import com.click_pick.security.AuthUser;
@@ -12,6 +13,7 @@ import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
@@ -49,5 +51,12 @@ public class AuthController {
     @GetMapping("/me")
     public ApiResponse<UtilisateurResponse> me(AuthUser user) {
         return ApiResponse.ok(authService.moi(user));
+    }
+
+    /** PUT /api/auth/me : modifie mon profil (US13). Le rôle et le mot de passe ne changent pas ici. */
+    @Authenticated
+    @PutMapping("/me")
+    public ApiResponse<UtilisateurResponse> modifierProfil(AuthUser user, @Valid @RequestBody ProfilRequest request) {
+        return ApiResponse.ok("Profil mis à jour", authService.modifierProfil(user, request));
     }
 }

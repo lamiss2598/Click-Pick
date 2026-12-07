@@ -1,0 +1,45 @@
+<app-navbar></app-navbar>
+
+<main class="page-commandes">
+  <app-mode-local></app-mode-local>
+
+  <h1>Mes commandes</h1>
+  <p class="intro">Suivez l'avancement de vos commandes. Le statut (En cours, Prête ou Reçue) se met à jour automatiquement.</p>
+
+  <p *ngIf="chargement">Chargement de vos commandes…</p>
+  <p class="alerte" *ngIf="erreur" role="alert">{{ erreur }}</p>
+
+  <div class="vide" *ngIf="!chargement && !erreur && commandes.length === 0">
+    <p>Vous n'avez pas encore passé de commande.</p>
+    <a routerLink="/liste-restaurant" class="btn">Découvrir les restaurants</a>
+  </div>
+
+  <article class="commande" *ngFor="let c of commandes">
+    <button type="button" class="resume" (click)="bascule(c.id)" [attr.aria-expanded]="ouverte === c.id">
+      <span class="num">#{{ c.id }}</span>
+      <span class="resto"><strong>{{ c.restaurantNom }}</strong><small>Retrait le {{ c.dateRetrait | date:'dd/MM/yyyy' }} à {{ c.heureRetrait }}</small></span>
+      <span class="total">{{ c.montantTotal | number:'1.0-3' }} DT</span>
+      <span class="statut" [attr.data-statut]="statutClient(c.statut)">{{ libelle(c.statut) }}</span>
+      <span class="fleche" aria-hidden="true">{{ ouverte === c.id ? '▲' : '▼' }}</span>
+    </button>
+
+    <div class="detail" *ngIf="ouverte === c.id">
+      <ol class="progression" *ngIf="rang(c.statut) >= 0" aria-label="Avancement de la commande">
+        <li *ngFor="let e of etapes; let i = index" [class.fait]="i <= rang(c.statut)" [class.courant]="i === rang(c.statut)">{{ e.libelle }}</li>
+      </ol>
+      <table>
+        <thead><tr><th>Plat</th><th>Qté</th><th>Prix unitaire</th><th>Sous-total</th></tr></thead>
+        <tbody>
+          <tr *ngFor="let l of c.lignes">
+            <td>{{ l.produitNom }}</td>
+            <td>{{ l.quantite }}</td>
+            <td>{{ l.prixUnitaire | number:'1.0-3' }} DT</td>
+            <td>{{ l.prixUnitaire * l.quantite | number:'1.0-3' }} DT</td>
+          </tr>
+        </tbody>
+        <tfoot><tr><td colspan="3">Total</td><td>{{ c.montantTotal | number:'1.0-3' }} DT</td></tr></tfoot>
+      </table>
+      <p class="creneau">🕒 Créneau de retrait : {{ c.dateRetrait | date:'dd/MM/yyyy' }} à {{ c.heureRetrait }} · Retrait au restaurant</p>
+    </div>
+  </article>
+</main>

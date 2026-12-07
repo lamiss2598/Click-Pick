@@ -124,6 +124,17 @@ button {
   border: 1px solid #f5e5d8;
 }
 
+.plat-card img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  height: auto;
+  object-fit: cover;
+  border-radius: 10px;
+  margin-bottom: 14px;
+  background: #fff4ea;
+}
+
 .categorie {
   color: #e87524;
   background: #fff0e3;
@@ -204,3 +215,16 @@ button {
   margin-top: 12px;
   color: #b3261e;
 }
+
+.form-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 6px; }
+.form-check label { display: flex; align-items: center; gap: 8px; font-weight: 600; }
+.btn-secondaire { padding: 10px 16px; border: 1px solid #e8d5c4; border-radius: 10px; background: #fff; color: #6b5a50; font-weight: 700; }
+.plat-actions { display: flex; gap: 8px; margin-top: 12px; }
+.btn-modifier, .btn-supprimer { padding: 8px 14px; border-radius: 10px; font-weight: 700; font-size: 13px; background: #fff; }
+.btn-modifier { border: 1px solid #c8460f; color: #c8460f; }
+.btn-supprimer { border: 1px solid #b42318; color: #b42318; }
+.btn-supprimer.plein { background: #b42318; color: #fff; padding: 10px 16px; }
+.overlay { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 20px; background: rgba(43, 26, 18, .55); }
+.dialogue { width: min(440px, 100%); padding: 24px; border-radius: 16px; background: #fff; box-shadow: 0 20px 60px rgba(0, 0, 0, .25); }
+.dialogue h3 { margin: 0 0 10px; }
+.dialogue p { margin: 0 0 18px; color: #6b5a50; line-height: 1.5; }

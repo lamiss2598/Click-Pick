@@ -92,10 +92,37 @@
           <strong>{{ panier.total() | number: '1.0-2' }} DT</strong>
         </div>
 
+        <fieldset class="paiement" *ngIf="!commandePassee() && peutCommander && panier.lignes().length > 0">
+          <legend>Mode de paiement</legend>
+          <label class="choix">
+            <input type="radio" name="modePaiement" value="SUR_PLACE" [(ngModel)]="modePaiement">
+            <span>Payer au restaurant lors du retrait</span>
+          </label>
+          <label class="choix">
+            <input type="radio" name="modePaiement" value="EN_LIGNE" [(ngModel)]="modePaiement">
+            <span>Payer en ligne par carte <small>(facultatif)</small></span>
+          </label>
+
+          <div class="carte-champs" *ngIf="enLigne">
+            <label>Numéro de carte (16 chiffres)
+              <input type="text" name="numero" inputmode="numeric" [(ngModel)]="carte.numero" (ngModelChange)="formaterNumero()"
+                     autocomplete="cc-number" placeholder="0000 0000 0000 0000" maxlength="19">
+            </label>
+            <label class="cvc">CVC (3 chiffres)
+              <input type="text" name="cvc" inputmode="numeric" [(ngModel)]="carte.cvc" (ngModelChange)="formaterCvc()"
+                     autocomplete="cc-csc" placeholder="123" maxlength="3">
+            </label>
+          </div>
+        </fieldset>
+
         <div class="actions">
           <p class="success" *ngIf="commandePassee()">
-            Commande enregistrée avec succès. Le restaurant a été prévenu.
+            <ng-container *ngIf="paiementEffectue(); else surPlace">Paiement accepté. </ng-container>
+            <ng-template #surPlace>Paiement à régler au restaurant lors du retrait. </ng-template>
+            Commande <strong *ngIf="derniereCommande() as c">n° {{ c.id }}</strong> enregistrée (statut « En cours ») : le restaurant a été prévenu. Vous verrez « Prête » dès qu'elle pourra être retirée, puis « Reçue » une fois récupérée.
+            <a routerLink="/mes-commandes">Suivre mes commandes</a>
           </p>
+          <p class="promo-error" *ngIf="ferme" role="alert">Ce restaurant est actuellement fermé : commande impossible.</p>
 
           <p class="promo-error" *ngIf="erreur()" role="alert">{{ erreur() }}</p>
 
@@ -117,8 +144,10 @@
               type="button"
               class="btn primary"
               (click)="confirmer()"
-              [disabled]="panier.lignes().length === 0 || envoiEnCours()">
-              {{ envoiEnCours() ? 'Envoi en cours…' : 'Confirmer la commande' }}
+              [disabled]="panier.lignes().length === 0 || envoiEnCours() || ferme">
+              {{ envoiEnCours()
+                ? (enLigne ? 'Paiement en cours…' : 'Enregistrement…')
+                : (enLigne ? 'Payer ' + (panier.total() | number: '1.0-2') + ' DT et confirmer' : 'Confirmer la commande') }}
             </button>
 
             <button

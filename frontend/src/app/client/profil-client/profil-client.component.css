@@ -1,0 +1,13 @@
+.page-profil { max-width: 620px; margin: 32px auto 60px; padding: 0 20px; }
+h1 { margin: 0 0 6px; }
+.intro { margin: 0 0 24px; color: #6b5a50; }
+.carte { display: grid; gap: 16px; padding: 24px; border: 1px solid #f0e0d2; border-radius: 16px; background: #fff; }
+label { display: grid; gap: 6px; font-weight: 700; font-size: 13px; }
+input { padding: 11px 12px; border: 1px solid #e8d5c4; border-radius: 10px; font: inherit; font-weight: 400; }
+.ligne { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+@media (max-width: 560px) { .ligne { grid-template-columns: 1fr; } }
+.info { margin: 0; color: #6b5a50; }
+.msg-erreur { margin: 0; padding: 10px 14px; border-radius: 10px; background: #fdecea; color: #a32020; }
+.msg-ok { margin: 0; padding: 10px 14px; border-radius: 10px; background: #e9f6ee; color: #1d6b3a; }
+.btn { justify-self: start; padding: 12px 22px; border: 0; border-radius: 999px; background: #c8460f; color: #fff; font-weight: 800; }
+.btn:disabled { opacity: .6; }

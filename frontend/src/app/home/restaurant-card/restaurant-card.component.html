@@ -8,6 +8,11 @@
       <h3>{{ restaurant.nom }}</h3>
       <span class="rating">★ {{ restaurant.rate | number:'1.1-1' }}</span>
     </div>
+    <p class="card-statut">
+      <span class="etat" [class.ferme]="!restaurant.ouvert">{{ restaurant.ouvert ? 'Ouvert' : 'Fermé' }}</span>
+      <span *ngIf="prep"> · ⏱ {{ prep }}</span>
+      <span *ngIf="restaurant.horaires"> · {{ restaurant.horaires }}</span>
+    </p>
     <p class="card-meta">{{ restaurant.categorie }} <span>·</span> {{ restaurant.adresse }}</p>
     <div class="card-bottom">
       <span class="prep-time" *ngIf="restaurant.telephone">☎ {{ restaurant.telephone }}</span>

@@ -4,9 +4,9 @@
     <span>Click<span class="logo-accent">&amp;</span>Pick</span>
   </a>
 
-  <label class="search-box">
+  <label class="search-box" *ngIf="showSearch">
     <span aria-hidden="true">⌕</span>
-    <input type="search" aria-label="Rechercher un restaurant" placeholder="Rechercher un restaurant..." (input)="onSearch($event)">
+    <input type="search" aria-label="Rechercher un restaurant ou un plat" placeholder="Restaurant ou plat… (Entrée)" (input)="onSearch($event)" (keydown.enter)="lancerRecherche($event)">
   </label>
 
   <nav class="nav-links" aria-label="Navigation principale">
@@ -16,12 +16,17 @@
   </nav>
 
   <div class="nav-actions">
+    <a routerLink="/recherche" class="cart-link" aria-label="Recherche" *ngIf="!showSearch">⌕ <span>Recherche</span></a>
     <a routerLink="/panier" class="cart-link" aria-label="Mon panier">
       🛒 <span>Panier<ng-container *ngIf="panier.nombreArticles() > 0"> ({{ panier.nombreArticles() }})</ng-container></span>
     </a>
 
     <ng-container *ngIf="utilisateur$ | async as utilisateur; else visiteur">
       <a *ngIf="utilisateur.role === 'RESTAURATEUR'" routerLink="/int-res" class="login-link">Mon espace</a>
+      <ng-container *ngIf="utilisateur.role === 'CLIENT'">
+        <a routerLink="/mes-commandes" routerLinkActive="active" class="cart-link">Mes commandes</a>
+        <a routerLink="/mon-profil" routerLinkActive="active" class="cart-link">Mon profil</a>
+      </ng-container>
       <a href="#" class="login-link" (click)="deconnexion(); $event.preventDefault()">Déconnexion</a>
     </ng-container>
     <ng-template #visiteur>

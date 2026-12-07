@@ -15,6 +15,14 @@ export interface Session {
   utilisateur: Utilisateur;
 }
 
+/** Données modifiables du profil (US13). */
+export interface ProfilForm {
+  nom: string;
+  prenom: string;
+  email: string;
+  telephone: string;
+}
+
 export interface LoginRequest {
   email: string;
   motDePasse: string;

@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Output } from '@angular/core';
+import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { Router } from '@angular/router';
 
 import { AuthService } from '../../services/auth.service';
@@ -10,6 +10,7 @@ import { CartService } from '../../services/cart.service';
   styleUrls: ['./navbar.component.css'],
 })
 export class NavbarComponent {
+  @Input() showSearch = true;
   @Output() searchChange = new EventEmitter<string>();
 
   utilisateur$ = this.auth.utilisateur$;
@@ -18,6 +19,12 @@ export class NavbarComponent {
 
   onSearch(event: Event): void {
     this.searchChange.emit((event.target as HTMLInputElement).value);
+  }
+
+  /** Entrée : ouvre la page de recherche (restaurants et plats, US15). */
+  lancerRecherche(event: Event): void {
+    const valeur = (event.target as HTMLInputElement).value.trim();
+    this.router.navigate(['/recherche'], { queryParams: valeur ? { q: valeur } : {} });
   }
 
   deconnexion(): void {

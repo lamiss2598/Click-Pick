@@ -11,6 +11,11 @@ import { CategoryFilterComponent } from './home/category-filter/category-filter.
 import { HeroBannerComponent } from './home/hero-banner/hero-banner.component';
 import { RestaurantCardComponent } from './home/restaurant-card/restaurant-card.component';
 import { RestaurantListComponent } from './home/restaurant-list/restaurant-list.component';
+import { PhotoInputComponent } from './shared/photo-input/photo-input.component';
+import { ModeLocalComponent } from './shared/mode-local/mode-local.component';
+import { MesCommandesComponent } from './client/mes-commandes/mes-commandes.component';
+import { ProfilClientComponent } from './client/profil-client/profil-client.component';
+import { RechercheComponent } from './client/recherche/recherche.component';
 import { AuthInterceptor } from './interceptors/auth.interceptor';
 import { CommandesComponent } from './int-res/commandes/commandes.component';
 import { IntResComponent } from './int-res/int-res.component';
@@ -39,6 +44,11 @@ import { NavbarComponent } from './shared/navbar/navbar.component';
     RestaurantListComponent,
     AuthComponent,
     PanierComponent,
+    MesCommandesComponent,
+    ModeLocalComponent,
+    PhotoInputComponent,
+    ProfilClientComponent,
+    RechercheComponent,
   ],
   imports: [BrowserModule, CommonModule, FormsModule, HttpClientModule, AppRoutingModule],
   providers: [{ provide: HTTP_INTERCEPTORS, useClass: AuthInterceptor, multi: true }],

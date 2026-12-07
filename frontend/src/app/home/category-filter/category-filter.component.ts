@@ -6,7 +6,7 @@ import { Component, EventEmitter, Output } from '@angular/core';
   styleUrls: ['./category-filter.component.css'],
 })
 export class CategoryFilterComponent {
-  categories: string[] = ['Pizza', 'Burger', 'Sushi', 'Plats', 'Tacos', 'Salades', 'Desserts', 'Grillades', 'Café'];
+  categories: string[] = ['Pizza', 'Burger', 'Sushi', 'Plats', 'Tacos', 'Salades', 'Desserts', 'Grillades', 'Café', 'Autre'];
   selected: string | null = null;
 
   // Prévient la page d'accueil quand la catégorie change

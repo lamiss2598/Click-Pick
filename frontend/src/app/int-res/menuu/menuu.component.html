@@ -1,28 +1,30 @@
 <div class="menu-container">
+  <app-mode-local></app-mode-local>
+
   <div class="page-header">
     <h2>Gestion du menu</h2>
-    <p>Ajoutez des plats au menu de {{ restaurant?.nom || 'votre restaurant' }}.</p>
+    <p>Ajoutez, modifiez ou supprimez les plats du menu de {{ restaurant?.nom || 'votre restaurant' }}.</p>
   </div>
 
-  <div class="form-card">
-    <h3>Ajouter un nouveau plat</h3>
-    <form (ngSubmit)="ajouterPlat()">
+  <div class="form-card" id="formulaire-plat">
+    <h3>{{ titreFormulaire }}</h3>
+    <form (ngSubmit)="enregistrer()">
       <div class="form-group">
         <label>Nom du plat</label>
-        <input type="text" name="nom" [(ngModel)]="nouveauPlat.nom" maxlength="100" required>
+        <input type="text" name="nom" [(ngModel)]="formulaire.nom" maxlength="100" required>
       </div>
       <div class="form-group">
         <label>Description</label>
-        <textarea name="description" [(ngModel)]="nouveauPlat.description" maxlength="500"></textarea>
+        <textarea name="description" [(ngModel)]="formulaire.description" maxlength="500"></textarea>
       </div>
       <div class="form-row">
         <div class="form-group">
           <label>Prix (DT)</label>
-          <input type="number" name="prix" [(ngModel)]="nouveauPlat.prix" min="0.01" step="0.001" required>
+          <input type="number" name="prix" [(ngModel)]="formulaire.prix" min="0.01" step="0.001" required>
         </div>
         <div class="form-group">
           <label>Catégorie</label>
-          <input type="text" name="categorie" list="categories-existantes" [(ngModel)]="nouveauPlat.categorie" maxlength="100" required>
+          <input type="text" name="categorie" list="categories-existantes" [(ngModel)]="formulaire.categorie" maxlength="100" required>
           <datalist id="categories-existantes">
             <option *ngFor="let c of categories" [value]="c"></option>
           </datalist>
@@ -30,9 +32,17 @@
       </div>
       <div class="form-group">
         <label>Image (URL ou chemin, facultatif)</label>
-        <input type="text" name="image" [(ngModel)]="nouveauPlat.image" maxlength="255">
+        <input type="text" name="image" [(ngModel)]="formulaire.image" maxlength="255">
       </div>
-      <button type="submit" class="btn-add" [disabled]="envoi">{{ envoi ? 'Ajout…' : 'Ajouter le plat' }}</button>
+      <div class="form-group form-check">
+        <label><input type="checkbox" name="disponible" [(ngModel)]="formulaire.disponible"> Plat disponible à la commande</label>
+      </div>
+      <div class="form-actions">
+        <button type="submit" class="btn-add" [disabled]="envoi">
+          {{ envoi ? 'Enregistrement…' : (enEdition ? 'Enregistrer les modifications' : 'Ajouter le plat') }}
+        </button>
+        <button type="button" class="btn-secondaire" *ngIf="enEdition" (click)="annulerEdition()" [disabled]="envoi">Annuler</button>
+      </div>
     </form>
     <p class="error-message" *ngIf="erreur" role="alert">{{ erreur }}</p>
     <p class="success-message" *ngIf="message">{{ message }}</p>
@@ -53,7 +63,25 @@
           <span class="disponibilite" [class.disponible]="plat.disponible" [class.indisponible]="!plat.disponible">
             {{ plat.disponible ? 'Disponible' : 'Indisponible' }}
           </span>
+          <div class="plat-actions">
+            <button type="button" class="btn-modifier" (click)="modifier(plat)">Modifier</button>
+            <button type="button" class="btn-supprimer" (click)="demanderSuppression(plat)">Supprimer</button>
+          </div>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirmation de suppression -->
+  <div class="overlay" *ngIf="aSupprimer" (click)="annulerSuppression()">
+    <div class="dialogue" role="alertdialog" aria-modal="true" aria-labelledby="titre-suppression" (click)="$event.stopPropagation()">
+      <h3 id="titre-suppression">Supprimer ce plat ?</h3>
+      <p>« {{ aSupprimer.nom }} » ne sera plus proposé aux clients. Les commandes déjà passées le conservent dans leur historique.</p>
+      <div class="form-actions">
+        <button type="button" class="btn-supprimer plein" (click)="confirmerSuppression()" [disabled]="suppressionEnCours">
+          {{ suppressionEnCours ? 'Suppression…' : 'Oui, supprimer' }}
+        </button>
+        <button type="button" class="btn-secondaire" (click)="annulerSuppression()" [disabled]="suppressionEnCours">Annuler</button>
       </div>
     </div>
   </div>

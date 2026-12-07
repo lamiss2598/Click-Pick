@@ -1,0 +1,18 @@
+<div class="photo-input">
+  <span class="libelle">{{ libelle }} <small>(facultatif)</small></span>
+  <div class="zone">
+    <div class="apercu" [class.vide]="!apercu">
+      <img *ngIf="apercu" [src]="apercu" alt="Aperçu de la photo du restaurant">
+      <span *ngIf="!apercu" aria-hidden="true">🍽️</span>
+    </div>
+    <div class="actions">
+      <label class="btn-photo">
+        {{ traitement ? 'Traitement…' : (apercu ? 'Changer la photo' : 'Insérer une photo') }}
+        <input type="file" accept="image/*" (change)="surChoix($event)" [disabled]="traitement" hidden>
+      </label>
+      <button type="button" class="lien" *ngIf="choisie" (click)="annuler()">Annuler ce choix</button>
+      <small class="aide">JPG, PNG ou WEBP, 8 Mo maximum.</small>
+    </div>
+  </div>
+  <p class="erreur" *ngIf="erreur" role="alert">{{ erreur }}</p>
+</div>

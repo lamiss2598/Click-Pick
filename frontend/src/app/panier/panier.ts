@@ -2,11 +2,12 @@ import { Component, OnInit, signal } from '@angular/core';
 import { Router } from '@angular/router';
 
 import { messageErreur } from '../core/erreurs';
-import { NouvelleCommande } from '../models/commande.model';
+import { Commande, NouvelleCommande } from '../models/commande.model';
 import { Restaurant } from '../models/restaurant.model';
 import { AuthService } from '../services/auth.service';
 import { CartService } from '../services/cart.service';
 import { CommandeService } from '../services/commande.service';
+import { CarteBancaire, ErreurPaiement, ModePaiement, PaiementService, formaterNumero } from '../services/paiement.service';
 import { RestaurantService } from '../services/restaurant.service';
 
 @Component({
@@ -19,6 +20,11 @@ export class PanierComponent implements OnInit {
 
   envoiEnCours = signal(false);
   commandePassee = signal(false);
+  derniereCommande = signal<Commande | null>(null);
+  paiementEffectue = signal(false);
+  /** Paiement facultatif : sur place au retrait (par défaut) ou en ligne par carte. */
+  modePaiement: ModePaiement = 'SUR_PLACE';
+  carte: CarteBancaire = { numero: '', cvc: '' };
   erreur = signal('');
 
   constructor(
@@ -26,6 +32,7 @@ export class PanierComponent implements OnInit {
     public auth: AuthService,
     private restaurants: RestaurantService,
     private commandes: CommandeService,
+    private paiement: PaiementService,
     private router: Router
   ) {}
 
@@ -45,6 +52,22 @@ export class PanierComponent implements OnInit {
 
   get peutCommander(): boolean {
     return this.auth.aLeRole('CLIENT');
+  }
+
+  get ferme(): boolean {
+    return !!this.restaurant && !this.restaurant.ouvert;
+  }
+
+  formaterNumero(): void {
+    this.carte.numero = formaterNumero(this.carte.numero);
+  }
+
+  formaterCvc(): void {
+    this.carte.cvc = this.carte.cvc.replace(/\D/g, '').slice(0, 3);
+  }
+
+  get enLigne(): boolean {
+    return this.modePaiement === 'EN_LIGNE';
   }
 
   get retraitComplet(): boolean {
@@ -83,17 +106,46 @@ export class PanierComponent implements OnInit {
       return;
     }
 
-    const commande: NouvelleCommande = {
-      restaurantId,
-      creneauId: this.panier.creneauId()!,
-      lignes: this.panier.lignes().map((l) => ({ produitId: l.produit.id, quantite: l.quantite })),
-    };
+    if (this.ferme) {
+      this.erreur.set('Ce restaurant est fermé : la commande est impossible.');
+      return;
+    }
+    const total = this.panier.total();
+    const lignes = this.panier.lignes().map((l) => ({ produitId: l.produit.id, quantite: l.quantite }));
+    const creneauId = this.panier.creneauId()!;
+    const commande: NouvelleCommande = { restaurantId, creneauId, lignes };
 
+    // Paiement au retrait : la commande est enregistrée directement.
+    if (!this.enLigne) {
+      this.enregistrerCommande(commande, { mode: 'SUR_PLACE' });
+      return;
+    }
+
+    // Paiement en ligne : 16 chiffres + CVC à 3 chiffres. En cas d'échec, AUCUNE commande n'est créée.
+    const probleme = this.paiement.verifierSaisie(this.carte);
+    if (probleme) {
+      this.erreur.set(probleme);
+      return;
+    }
     this.envoiEnCours.set(true);
-    this.commandes.creer(commande).subscribe({
-      next: () => {
+    this.paiement.payer(this.carte, total).subscribe({
+      next: (resultat) => this.enregistrerCommande(commande, { mode: 'CARTE', reference: resultat.reference }),
+      error: (e) => {
         this.envoiEnCours.set(false);
+        this.erreur.set(e instanceof ErreurPaiement ? e.message : 'Le paiement a échoué. Aucune commande n\'a été créée.');
+      },
+    });
+  }
+
+  private enregistrerCommande(commande: NouvelleCommande, paiement: { mode: 'CARTE' | 'SUR_PLACE'; reference?: string }): void {
+    this.envoiEnCours.set(true);
+    this.commandes.creer(commande, paiement).subscribe({
+      next: (creee) => {
+        this.envoiEnCours.set(false);
+        this.derniereCommande.set(creee);
+        this.paiementEffectue.set(paiement.mode === 'CARTE');
         this.commandePassee.set(true);
+        this.carte = { numero: '', cvc: '' };
         this.panier.vider();
       },
       error: (e) => {

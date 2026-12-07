@@ -1,3 +1,5 @@
+<app-navbar></app-navbar>
+
 <div class="container">
 
   <h1>Découvrez nos restaurants</h1>
@@ -33,6 +35,8 @@
         <h2>{{ restaurant.nom }}</h2>
 
         <span class="category">{{ restaurant.categorie }}</span>
+        <span class="etat" [class.ferme]="!restaurant.ouvert">{{ restaurant.ouvert ? 'Ouvert' : 'Fermé' }}</span>
+        <span class="prep" *ngIf="prep(restaurant)"> · ⏱ {{ prep(restaurant) }}</span>
 
         <p class="description">{{ restaurant.description }}</p>
 
